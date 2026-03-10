@@ -1,0 +1,10 @@
+是的，开机自启动。                                                            
+                                                                      
+  关闭：                                                                        
+  launchctl unload ~/Library/LaunchAgents/com.chen.personal-erp.plist           
+                                                                                
+  重新启动：      
+  launchctl load ~/Library/LaunchAgents/com.chen.personal-erp.plist
+
+  临时停止（重启后会自动恢复）：
+  launchctl stop com.chen.personal-erp
