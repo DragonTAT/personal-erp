@@ -18,6 +18,10 @@ class AccountNotFoundError(Exception):
     pass
 
 
+class SubscriptionNotFoundError(Exception):
+    pass
+
+
 class FinanceService(BaseService):
     def __init__(self):
         self._accounts = AccountRepository()
@@ -208,4 +212,11 @@ class FinanceService(BaseService):
         return self._entries.list_subscriptions(status)
 
     def update_subscription_status(self, subscription_id: str, status: str) -> None:
-        self._entries.update_subscription_status(UUID(subscription_id), status)
+        was_updated = self._entries.update_subscription_status(
+            UUID(subscription_id),
+            status,
+        )
+        if not was_updated:
+            raise SubscriptionNotFoundError(
+                f"Subscription '{subscription_id}' not found"
+            )

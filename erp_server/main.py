@@ -6,6 +6,7 @@ import inspect
 from mcp.server.fastmcp import FastMCP
 
 import erp_server.modules as modules_pkg
+from erp_server.http_config import get_http_server_kwargs
 from erp_server.modules.base import BaseModule
 
 app = FastMCP("personal-erp", host="127.0.0.1", port=8765)
@@ -34,12 +35,7 @@ setup()
 if __name__ == "__main__":
     if "--http" in sys.argv:
         import uvicorn
-        uvicorn.run(
-            app.sse_app(),
-            host="127.0.0.1",
-            port=8765,
-            ssl_keyfile="certs/127.0.0.1+1-key.pem",
-            ssl_certfile="certs/127.0.0.1+1.pem",
-        )
+
+        uvicorn.run(app.sse_app(), **get_http_server_kwargs())
     else:
         app.run(transport="stdio")

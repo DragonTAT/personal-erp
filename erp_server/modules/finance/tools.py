@@ -8,6 +8,7 @@ from erp_server.modules.finance.service.finance_service import (
     FinanceService,
     AccountNotFoundError,
     ImbalancedEntryError,
+    SubscriptionNotFoundError,
 )
 
 _svc = FinanceService()
@@ -248,5 +249,8 @@ def register_finance_tools(app: FastMCP) -> None:
     @app.tool()
     def update_subscription_status(subscription_id: str, status: str) -> str:
         """更新订阅状态（active/paused/cancelled）。"""
-        _svc.update_subscription_status(subscription_id, status)
-        return f"订阅 {subscription_id} 状态已更新为: {status}"
+        try:
+            _svc.update_subscription_status(subscription_id, status)
+            return f"订阅 {subscription_id} 状态已更新为: {status}"
+        except SubscriptionNotFoundError as e:
+            return f"错误: {e}"

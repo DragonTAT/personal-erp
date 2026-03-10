@@ -173,8 +173,13 @@ class EntryRepository(BaseRepository):
                     a.type,
                     b.amount AS budget,
                     COALESCE(
-                        SUM(CASE WHEN a.normal_balance = 'debit' THEN jl.debit - jl.credit
-                                 ELSE jl.credit - jl.debit END),
+                        SUM(
+                            CASE
+                                WHEN je.id IS NULL THEN 0
+                                WHEN a.normal_balance = 'debit' THEN jl.debit - jl.credit
+                                ELSE jl.credit - jl.debit
+                            END
+                        ),
                         0
                     ) AS actual
                 FROM finance.budgets b
@@ -289,9 +294,10 @@ class EntryRepository(BaseRepository):
             rows = conn.execute(sql, params).fetchall()
         return [dict(r) for r in rows]
 
-    def update_subscription_status(self, sub_id: UUID, status: str) -> None:
+    def update_subscription_status(self, sub_id: UUID, status: str) -> bool:
         with self._conn() as conn:
-            conn.execute(
+            cursor = conn.execute(
                 "UPDATE finance.subscriptions SET status = %s, updated_at = NOW() WHERE id = %s",
                 (status, str(sub_id)),
             )
+        return cursor.rowcount > 0

@@ -3,18 +3,6 @@ from decimal import Decimal
 
 import pytest
 
-from erp_server.modules.finance.service.finance_service import (
-    FinanceService,
-    AccountNotFoundError,
-    ImbalancedEntryError,
-)
-
-
-@pytest.fixture
-def svc():
-    return FinanceService()
-
-
 def test_list_accounts_returns_seed_data(svc):
     accounts = svc.list_accounts()
     codes = {a.code for a in accounts}
@@ -50,8 +38,8 @@ def test_record_income_creates_balanced_entry(svc):
     assert total_debit == total_credit == Decimal("5000.00")
 
 
-def test_record_expense_invalid_account_raises(svc):
-    with pytest.raises(AccountNotFoundError):
+def test_record_expense_invalid_account_raises(svc, finance_service_module):
+    with pytest.raises(finance_service_module.AccountNotFoundError):
         svc.record_expense(
             amount=Decimal("50"),
             expense_account_code="9999",
@@ -114,6 +102,29 @@ def test_budget_over_status(svc):
     )
     rows = svc.get_budget_vs_actual(2026, 3)
     assert rows[0]["status"] == "over"
+
+
+def test_budget_actual_is_scoped_to_requested_month(svc):
+    svc.record_expense(
+        amount=Decimal("300"),
+        expense_account_code="5001",
+        payment_account_code="1002",
+        entry_date=date(2026, 2, 28),
+        description="February food",
+    )
+    svc.record_expense(
+        amount=Decimal("100"),
+        expense_account_code="5001",
+        payment_account_code="1002",
+        entry_date=date(2026, 3, 1),
+        description="March food",
+    )
+    svc.set_budget(2026, 3, "5001", Decimal("200"))
+
+    rows = svc.get_budget_vs_actual(2026, 3)
+
+    assert Decimal(str(rows[0]["actual"])) == Decimal("100")
+    assert rows[0]["status"] == "on_track"
 
 
 def test_trial_balance_is_balanced(svc):

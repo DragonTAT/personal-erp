@@ -24,3 +24,8 @@ dev = [
     "pytest>=8.0",
     "pytest-asyncio>=0.23",
 ]
+
+[tool.pytest.ini_options]
+markers = [
+    "no_db: tests that do not require a database connection",
+]
